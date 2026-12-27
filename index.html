@@ -259,7 +259,7 @@
   <script>
     async function loadEntries(file, listId, emptyId) {
       try {
-        const response = await fetch(file);
+        const response = await fetch(file, { cache: 'no-store' });
         if (!response.ok) return;
         const data = await response.json();
         const entries = Array.isArray(data.entries) ? data.entries : [];
