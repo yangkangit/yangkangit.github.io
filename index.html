@@ -141,6 +141,12 @@
     .diary-inner { padding-top: clamp(116px, 20vh, 190px); }
     .diary .empty-title { text-align: left; }
     .diary .empty-copy { text-align: left; }
+    .entry-list { display: grid; gap: 34px; width: min(760px, 100%); margin: 0 auto; }
+    .diary .entry-list { margin-left: 0; }
+    .entry { padding-top: 22px; border-top: 1px solid rgba(41, 72, 61, .55); }
+    .entry-date { margin: 0 0 8px; color: var(--earth); font: 500 16px/1.5 var(--sans); }
+    .entry-title { margin: 0 0 12px; color: var(--forest); font: 500 clamp(24px, 2.5vw, 32px)/1.5 var(--serif); }
+    .entry-text { margin: 0; color: var(--ink); font: 400 18px/1.9 var(--sans); white-space: pre-line; overflow-wrap: anywhere; }
 
     @media (max-width: 760px) {
       html { scroll-padding-top: 112px; }
@@ -173,6 +179,8 @@
       .empty-title { font-size: clamp(68px, 18vw, 94px); }
       .empty-rule { margin: 24px 0 38px; }
       .empty-copy { font-size: clamp(25px, 7vw, 34px); }
+      .entry-list { gap: 28px; }
+      .entry-text { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -233,7 +241,8 @@
       <div class="empty-inner">
         <h2 class="empty-title" id="dynamics-title">动态</h2>
         <div class="empty-rule" aria-hidden="true"></div>
-        <p class="empty-copy">暂无动态</p>
+        <p class="empty-copy" id="dynamics-empty">暂无动态</p>
+        <div class="entry-list" id="dynamics-entries" aria-live="polite"></div>
       </div>
     </section>
 
@@ -241,11 +250,52 @@
       <div class="empty-inner diary-inner">
         <h2 class="empty-title" id="diary-title">日记</h2>
         <div class="empty-rule" aria-hidden="true"></div>
-        <p class="empty-copy">暂无公开日记</p>
+        <p class="empty-copy" id="diary-empty">暂无公开日记</p>
+        <div class="entry-list" id="diary-entries" aria-live="polite"></div>
       </div>
     </section>
   </main>
   <script>
+    async function loadEntries(file, listId, emptyId) {
+      try {
+        const response = await fetch(file);
+        if (!response.ok) return;
+        const data = await response.json();
+        const entries = Array.isArray(data.entries) ? data.entries : [];
+        if (!entries.length) return;
+        const list = document.getElementById(listId);
+        const empty = document.getElementById(emptyId);
+        empty.hidden = true;
+        for (const item of entries) {
+          if (!item || typeof item.text !== 'string' || !item.text.trim()) continue;
+          const article = document.createElement('article');
+          article.className = 'entry';
+          if (typeof item.date === 'string' && item.date.trim()) {
+            const date = document.createElement('p');
+            date.className = 'entry-date';
+            date.textContent = item.date.trim();
+            article.append(date);
+          }
+          if (typeof item.title === 'string' && item.title.trim()) {
+            const title = document.createElement('h3');
+            title.className = 'entry-title';
+            title.textContent = item.title.trim();
+            article.append(title);
+          }
+          const text = document.createElement('p');
+          text.className = 'entry-text';
+          text.textContent = item.text.trim();
+          article.append(text);
+          list.append(article);
+        }
+        if (!list.children.length) empty.hidden = false;
+      } catch {
+        // If the content file is unavailable, keep the approved empty state visible.
+      }
+    }
+    loadEntries('content/dynamics.json', 'dynamics-entries', 'dynamics-empty');
+    loadEntries('content/diary.json', 'diary-entries', 'diary-empty');
+
     const navLinks = [...document.querySelectorAll('.navigation a')];
     const sections = [...document.querySelectorAll('main section[id]')];
     const observer = new IntersectionObserver((entries) => {
