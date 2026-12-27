@@ -1,3 +1,11 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "date": "2026.12.27",
+      "title": "第一条动态",
+      "text": "坐标：坐在床上",
+      "image": "assets/images/first-update.jpg",
+      "imageAlt": "屏幕上显示 Codex 对话和 GitHub Desktop 的照片"
+    }
+  ]
 }

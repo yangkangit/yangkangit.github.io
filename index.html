@@ -147,6 +147,7 @@
     .entry-date { margin: 0 0 8px; color: var(--earth); font: 500 16px/1.5 var(--sans); }
     .entry-title { margin: 0 0 12px; color: var(--forest); font: 500 clamp(24px, 2.5vw, 32px)/1.5 var(--serif); }
     .entry-text { margin: 0; color: var(--ink); font: 400 18px/1.9 var(--sans); white-space: pre-line; overflow-wrap: anywhere; }
+    .entry-image { display: block; max-width: 100%; height: auto; margin: 20px 0 0; }
 
     @media (max-width: 760px) {
       html { scroll-padding-top: 112px; }
@@ -286,6 +287,17 @@
           text.className = 'entry-text';
           text.textContent = item.text.trim();
           article.append(text);
+          if (typeof item.image === 'string' && item.image.trim()) {
+            const image = document.createElement('img');
+            image.className = 'entry-image';
+            image.src = item.image.trim();
+            image.alt = typeof item.imageAlt === 'string' && item.imageAlt.trim()
+              ? item.imageAlt.trim()
+              : '动态配图';
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            article.append(image);
+          }
           list.append(article);
         }
         if (!list.children.length) empty.hidden = false;
