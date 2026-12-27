@@ -1,40 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>卡恩的个人主页</title>
-<meta name="description" content="卡恩的单页个人介绍网站，中文。卡恩在国外从事汽车维修。页面像一张修车工单，深蓝与橙色。">
-<style>
-/* layout: 一张修车工单，居中单栏 */
-:root{--bg:#e8ecef;--card:#fbfcfd;--fg:#17242f;--muted:#566773;--line:#c5ced5;--accent:#c2520a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--card:#19232b;--fg:#e6edf2;--muted:#9aabb8;--line:#33424e;--accent:#ff8a3d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10171d;--card:#19232b;--fg:#e6edf2;--muted:#9aabb8;--line:#33424e;--accent:#ff8a3d;color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:17px/1.8 system-ui,"PingFang SC","Noto Sans SC",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
-main{max-width:34rem;margin:0 auto;background:var(--card);border:1px solid var(--line);border-top:10px solid var(--accent)}
-header,section{padding:24px}
-section{border-top:1px dashed var(--line)}
-h1{font-size:3.6rem;line-height:1.15;margin:0;letter-spacing:.1em}
-.role{margin:8px 0 0;font-size:1.25rem;color:var(--accent);font-weight:700}
-h2{font-size:.9rem;color:var(--muted);margin:0 0 6px;letter-spacing:.2em}
-p{margin:0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F4F0E6">
+  <meta name="description" content="yangkan 的个人记录：经历、Rosebel、动态与日记。">
+  <title>yangkan · 个人记录</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #F4F0E6;
+      --forest: #29483D;
+      --earth: #A96845;
+      --sky: #8DB7C8;
+      --ink: #26332F;
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --page-width: 1400px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper) url("assets/images/paper-grain.png") repeat;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    .site-header {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      width: min(var(--page-width), calc(100% - 80px));
+      min-height: 88px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      border-bottom: 1.5px solid var(--forest);
+      background: rgba(244, 240, 230, .94);
+      backdrop-filter: blur(6px);
+    }
+    .wordmark {
+      color: var(--forest);
+      text-decoration: none;
+      font: 34px/1 var(--serif);
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
+    .navigation { display: flex; align-items: stretch; gap: clamp(22px, 3.4vw, 58px); height: 88px; }
+    .navigation a {
+      display: flex;
+      align-items: center;
+      position: relative;
+      color: var(--forest);
+      text-decoration: none;
+      font-size: 18px;
+      white-space: nowrap;
+    }
+    .navigation a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--earth);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .2s ease;
+    }
+    .navigation a:hover::after,
+    .navigation a:focus-visible::after,
+    .navigation a[aria-current="location"]::after { transform: scaleX(1); }
+    .navigation a:focus-visible, .wordmark:focus-visible { outline: 2px solid var(--earth); outline-offset: 5px; }
+    main { overflow: clip; }
+    .section {
+      position: relative;
+      min-height: max(720px, 100svh);
+      scroll-margin-top: 88px;
+    }
+    .section-inner { width: min(var(--page-width), calc(100% - 80px)); margin-inline: auto; }
+
+    /* 首页：头像先于身份信息，矿区照片作为独立的真实素材。 */
+    .hero { display: flex; align-items: center; padding: 48px 0 66px; }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(330px, .9fr) minmax(440px, 1.1fr);
+      align-items: center;
+      gap: clamp(62px, 7.2vw, 116px);
+      width: min(1170px, calc(100% - 100px));
+      margin-inline: auto;
+    }
+    .avatar-frame { width: min(100%, 470px); aspect-ratio: 3 / 4; overflow: hidden; }
+    .avatar-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero-copy { padding-top: 5px; }
+    .hero h1 { margin: 0; color: var(--forest); font: 400 clamp(72px, 7vw, 108px)/1.05 var(--serif); letter-spacing: .015em; }
+    .age { margin: 22px 0 12px; color: var(--earth); font: 400 28px/1.4 var(--serif); }
+    .identity { margin: 0; color: var(--ink); font: 400 clamp(22px, 2.1vw, 30px)/1.65 var(--serif); }
+    .hero-rule { width: 100%; height: 1.5px; margin: 30px 0; background: var(--forest); }
+    .mine-frame { width: min(100%, 490px); aspect-ratio: 4 / 3; margin-left: auto; overflow: hidden; }
+    .mine-frame img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 52%; }
+
+    /* 经历：纵向时间线只表达已确认的先后。 */
+    .experience { display: flex; align-items: center; }
+    .experience-inner { width: min(780px, calc(100% - 56px)); margin: 0 auto; padding: 60px 0 90px; }
+    .section-title { margin: 0; color: var(--forest); font: 600 clamp(68px, 8.2vw, 112px)/1.15 var(--serif); letter-spacing: .04em; }
+    .timeline { position: relative; margin: 30px 0 0 22px; padding: 0 0 0 76px; list-style: none; }
+    .timeline::before { content: ""; position: absolute; top: 0; bottom: 0; left: 2px; width: 2px; background: var(--forest); }
+    .timeline li { position: relative; padding: 0 0 76px; }
+    .timeline li:last-child { padding-bottom: 0; }
+    .timeline li::before { content: ""; position: absolute; top: 15px; left: -85px; width: 20px; height: 20px; border-radius: 50%; background: var(--earth); }
+    .timeline time, .timeline .present { display: block; margin: 0 0 10px; color: var(--earth); font: 600 clamp(38px, 4vw, 54px)/1.25 var(--serif); }
+    .timeline p { margin: 0; color: var(--forest); font: 500 clamp(23px, 2.5vw, 34px)/1.6 var(--serif); }
+
+    /* Rosebel：真实照片承担主视觉，文案保持在独立的纸面区域。 */
+    .rosebel { min-height: max(760px, 100svh); overflow: hidden; }
+    .rosebel-heading { position: relative; z-index: 1; padding-top: clamp(74px, 9vh, 112px); }
+    .rosebel h2 { max-width: 1100px; font-size: clamp(58px, 7.2vw, 96px); }
+    .title-rule { width: min(390px, 45%); height: 2px; margin-top: 24px; background: var(--forest); }
+    .rosebel-photo {
+      position: absolute;
+      right: 0; bottom: 0; left: 0;
+      width: 100%; height: 70%;
+      object-fit: cover;
+      object-position: center 62%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
+    }
+
+    /* 空状态保留确认过的留白与细线。 */
+    .empty-section { display: flex; align-items: flex-start; }
+    .empty-inner { width: min(1080px, calc(100% - 80px)); margin: 0 auto; padding-top: clamp(116px, 20vh, 190px); }
+    .empty-title { margin: 0; color: var(--forest); text-align: center; font: 600 clamp(76px, 9vw, 120px)/1.2 var(--serif); }
+    .empty-rule { width: 100%; height: 1.5px; margin: 28px 0 54px; background: var(--forest); }
+    .empty-copy { margin: 0; color: var(--forest); text-align: center; font: 400 clamp(26px, 3vw, 40px)/1.6 var(--serif); }
+    .diary-inner { padding-top: clamp(116px, 20vh, 190px); }
+    .diary .empty-title { text-align: left; }
+    .diary .empty-copy { text-align: left; }
+
+    @media (max-width: 760px) {
+      html { scroll-padding-top: 112px; }
+      .site-header { width: calc(100% - 36px); min-height: auto; display: block; padding-top: 16px; }
+      .wordmark { display: inline-block; font-size: 29px; }
+      .navigation { width: 100%; height: 52px; justify-content: space-between; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+      .navigation::-webkit-scrollbar { display: none; }
+      .navigation a { font-size: 14px; }
+      .section, .rosebel { min-height: max(680px, 100svh); scroll-margin-top: 112px; }
+      .section-inner { width: calc(100% - 40px); }
+      .hero { padding: 36px 0 52px; align-items: flex-start; }
+      .hero-inner { width: calc(100% - 40px); display: flex; flex-direction: column; align-items: stretch; gap: 34px; }
+      .avatar-frame { width: min(100%, 390px); margin-inline: auto; }
+      .hero-copy { width: 100%; }
+      .hero h1 { font-size: clamp(62px, 17vw, 88px); }
+      .age { margin-top: 12px; font-size: 24px; }
+      .identity { font-size: clamp(21px, 6vw, 27px); }
+      .hero-rule { margin: 22px 0; }
+      .mine-frame { width: 100%; margin: 0; }
+      .experience-inner { width: calc(100% - 48px); padding: 56px 0 72px; }
+      .section-title { font-size: clamp(62px, 17vw, 88px); }
+      .timeline { margin: 28px 0 0 8px; padding-left: 48px; }
+      .timeline li { padding-bottom: 54px; }
+      .timeline li::before { left: -57px; width: 18px; height: 18px; }
+      .timeline p { font-size: clamp(21px, 5.8vw, 28px); }
+      .rosebel-heading { padding-top: 86px; }
+      .rosebel h2 { font-size: clamp(47px, 12vw, 72px); }
+      .rosebel-photo { height: 62%; object-position: 52% 58%; }
+      .empty-inner, .diary-inner { width: calc(100% - 48px); padding-top: 140px; }
+      .empty-title { font-size: clamp(68px, 18vw, 94px); }
+      .empty-rule { margin: 24px 0 38px; }
+      .empty-copy { font-size: clamp(25px, 7vw, 34px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body style="margin:0">
-<main>
-<header>
-<h1>卡恩</h1>
-<p class="role">汽车维修 · 在国外工作</p>
-</header>
-<section>
-<h2>关于我</h2>
-<p>你好，我是卡恩。我在国外修车。欢迎来到我的个人主页。</p>
-</section>
-<section>
-<h2>联系我</h2>
-<p>联系方式即将添加。</p>
-</section>
-</main>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="yangkan 首页">yangkan</a>
+    <nav class="navigation" aria-label="主导航">
+      <a href="#home" aria-current="location">首页</a>
+      <a href="#experience">经历</a>
+      <a href="#rosebel">Rosebel</a>
+      <a href="#dynamics">动态</a>
+      <a href="#diary">日记</a>
+    </nav>
+  </header>
+  <main>
+    <section class="section hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div class="avatar-frame"><img src="assets/images/yangkan-avatar.jpg" alt="yangkan 的漫画头像" fetchpriority="high"></div>
+        <div class="hero-copy">
+          <h1 id="hero-title">yangkan</h1>
+          <p class="age">26 岁</p>
+          <p class="identity">苏里南 Rosebel 矿区机械师学徒</p>
+          <div class="hero-rule" aria-hidden="true"></div>
+          <div class="mine-frame"><img src="assets/images/rosebel-mine.jpg" alt="苏里南 Rosebel 矿区的露天矿坡" loading="lazy"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section experience" id="experience" aria-labelledby="experience-title">
+      <div class="experience-inner">
+        <h2 class="section-title" id="experience-title">经历</h2>
+        <ol class="timeline">
+          <li>
+            <time datetime="2025">2025</time>
+            <p>车辆工程专业毕业</p>
+          </li>
+          <li>
+            <span class="present">现在</span>
+            <p>苏里南 Rosebel 矿区机械师学徒</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section rosebel" id="rosebel" aria-labelledby="rosebel-title">
+      <div class="section-inner rosebel-heading">
+        <h2 class="section-title" id="rosebel-title">我在 Rosebel 的时光</h2>
+        <div class="title-rule" aria-hidden="true"></div>
+      </div>
+      <img class="rosebel-photo" src="assets/images/rosebel-mine.jpg" alt="Rosebel 矿区矿土与蓝天" loading="lazy">
+    </section>
+
+    <section class="section empty-section" id="dynamics" aria-labelledby="dynamics-title">
+      <div class="empty-inner">
+        <h2 class="empty-title" id="dynamics-title">动态</h2>
+        <div class="empty-rule" aria-hidden="true"></div>
+        <p class="empty-copy">暂无动态</p>
+      </div>
+    </section>
+
+    <section class="section empty-section diary" id="diary" aria-labelledby="diary-title">
+      <div class="empty-inner diary-inner">
+        <h2 class="empty-title" id="diary-title">日记</h2>
+        <div class="empty-rule" aria-hidden="true"></div>
+        <p class="empty-copy">暂无公开日记</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const navLinks = [...document.querySelectorAll('.navigation a')];
+    const sections = [...document.querySelectorAll('main section[id]')];
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => {
+        if (link.hash === `#${visible.target.id}`) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .15, .35, .6] });
+    sections.forEach((section) => observer.observe(section));
+  </script>
 </body>
 </html>
