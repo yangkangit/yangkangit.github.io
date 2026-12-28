@@ -150,10 +150,16 @@
     .entry-image-trigger { display: block; max-width: 100%; margin: 20px 0 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: zoom-in; }
     .entry-image-trigger:focus-visible { outline: 2px solid var(--earth); outline-offset: 5px; }
     .entry-image { display: block; max-width: 100%; height: auto; }
-    .image-dialog { position: relative; max-width: min(94vw, 1200px); max-height: 94dvh; padding: 0; border: 0; overflow: visible; background: transparent; }
+    .image-dialog { position: relative; width: fit-content; max-width: min(94vw, 1200px); max-height: 94dvh; padding: 0; border: 0; overflow: visible; background: transparent; }
     .image-dialog::backdrop { background: rgba(20, 29, 25, .86); }
-    .image-dialog-image { display: block; max-width: 94vw; max-height: 90dvh; width: auto; height: auto; object-fit: contain; }
+    .image-dialog-stage { width: min(94vw, 1200px); height: min(86dvh, 900px); overflow: auto; display: grid; place-items: center; overscroll-behavior: contain; }
+    .image-dialog-image { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: scale(var(--image-zoom, 1)); transform-origin: center; cursor: zoom-out; touch-action: none; user-select: none; -webkit-user-drag: none; }
+    .image-dialog-stage.is-zoomed { display: block; }
+    .image-dialog-stage.is-zoomed .image-dialog-image { max-width: none; max-height: none; }
     .image-dialog-close { position: absolute; z-index: 1; top: 10px; right: 10px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(41, 72, 61, .3); border-radius: 50%; background: var(--paper); color: var(--forest); font: 30px/1 var(--sans); cursor: pointer; }
+    .image-zoom-controls { position: absolute; z-index: 1; right: 10px; bottom: 10px; display: flex; gap: 6px; padding: 6px; border: 1px solid rgba(244, 240, 230, .35); border-radius: 999px; background: rgba(20, 29, 25, .72); }
+    .image-zoom-controls button { min-width: 42px; min-height: 42px; border: 0; border-radius: 50%; background: var(--paper); color: var(--forest); font: 600 22px/1 var(--sans); cursor: pointer; touch-action: manipulation; }
+    .image-zoom-controls button:focus-visible, .image-dialog-close:focus-visible { outline: 2px solid var(--earth); outline-offset: 3px; }
 
     @media (max-width: 760px) {
       html { scroll-padding-top: 112px; }
@@ -262,16 +268,73 @@
       </div>
     </section>
   </main>
-  <dialog class="image-dialog" id="image-dialog" aria-label="图片查看">
+  <dialog class="image-dialog" id="image-dialog" aria-label="图片查看" tabindex="-1">
     <button class="image-dialog-close" id="image-dialog-close" type="button" aria-label="关闭图片">×</button>
-    <img class="image-dialog-image" id="image-dialog-image" alt="">
+    <div class="image-dialog-stage" id="image-dialog-stage">
+      <img class="image-dialog-image" id="image-dialog-image" alt="">
+    </div>
+    <div class="image-zoom-controls" aria-label="图片缩放控制">
+      <button id="image-zoom-out" type="button" aria-label="缩小图片">−</button>
+      <button id="image-zoom-reset" type="button" aria-label="恢复原始大小">100%</button>
+      <button id="image-zoom-in" type="button" aria-label="放大图片">+</button>
+    </div>
   </dialog>
   <script>
     const imageDialog = document.getElementById('image-dialog');
     const enlargedImage = document.getElementById('image-dialog-image');
+    const imageStage = document.getElementById('image-dialog-stage');
+    const zoomReset = document.getElementById('image-zoom-reset');
+    let imageZoom = 1;
+    let imageTriggerToRestore = null;
+    let pinchStartDistance = 0;
+    let pinchStartZoom = 1;
+    const activePointers = new Map();
+    function setImageZoom(value) {
+      imageZoom = Math.max(1, Math.min(5, value));
+      imageStage.style.setProperty('--image-zoom', imageZoom);
+      imageStage.classList.toggle('is-zoomed', imageZoom > 1);
+      zoomReset.textContent = `${Math.round(imageZoom * 100)}%`;
+      zoomReset.setAttribute('aria-label', `当前${Math.round(imageZoom * 100)}%，恢复原始大小`);
+    }
+    document.getElementById('image-zoom-in').addEventListener('click', () => setImageZoom(imageZoom + .25));
+    document.getElementById('image-zoom-out').addEventListener('click', () => setImageZoom(imageZoom - .25));
+    zoomReset.addEventListener('click', () => setImageZoom(1));
     document.getElementById('image-dialog-close').addEventListener('click', () => imageDialog.close());
     imageDialog.addEventListener('click', (event) => {
       if (event.target === imageDialog) imageDialog.close();
+    });
+    enlargedImage.addEventListener('click', () => imageDialog.close());
+    imageDialog.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      setImageZoom(imageZoom + (event.deltaY < 0 ? .15 : -.15));
+    }, { passive: false });
+    enlargedImage.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size === 2) {
+        const points = [...activePointers.values()];
+        pinchStartDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+        pinchStartZoom = imageZoom;
+      }
+    });
+    enlargedImage.addEventListener('pointermove', (event) => {
+      if (!activePointers.has(event.pointerId)) return;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size < 2 || !pinchStartDistance) return;
+      const points = [...activePointers.values()];
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      setImageZoom(pinchStartZoom * distance / pinchStartDistance);
+      event.preventDefault();
+    });
+    for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+      enlargedImage.addEventListener(eventName, (event) => {
+        activePointers.delete(event.pointerId);
+        if (activePointers.size < 2) pinchStartDistance = 0;
+      });
+    }
+    imageDialog.addEventListener('close', () => {
+      setImageZoom(1);
+      if (imageTriggerToRestore?.isConnected) imageTriggerToRestore.focus({ preventScroll: true });
     });
 
     async function loadEntries(file, listId, emptyId) {
@@ -319,9 +382,15 @@
             imageButton.setAttribute('aria-label', `放大查看：${image.alt}`);
             imageButton.append(image);
             imageButton.addEventListener('click', () => {
+              const scrollX = window.scrollX;
+              const scrollY = window.scrollY;
+              imageTriggerToRestore = imageButton;
               enlargedImage.src = image.currentSrc || image.src;
               enlargedImage.alt = image.alt;
+              setImageZoom(1);
               imageDialog.showModal();
+              imageDialog.focus({ preventScroll: true });
+              requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
             });
             article.append(imageButton);
           }
