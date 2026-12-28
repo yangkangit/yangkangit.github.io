@@ -147,7 +147,13 @@
     .entry-date { margin: 0 0 8px; color: var(--earth); font: 500 16px/1.5 var(--sans); }
     .entry-title { margin: 0 0 12px; color: var(--forest); font: 500 clamp(24px, 2.5vw, 32px)/1.5 var(--serif); }
     .entry-text { margin: 0; color: var(--ink); font: 400 18px/1.9 var(--sans); white-space: pre-line; overflow-wrap: anywhere; }
-    .entry-image { display: block; max-width: 100%; height: auto; margin: 20px 0 0; }
+    .entry-image-trigger { display: block; max-width: 100%; margin: 20px 0 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: zoom-in; }
+    .entry-image-trigger:focus-visible { outline: 2px solid var(--earth); outline-offset: 5px; }
+    .entry-image { display: block; max-width: 100%; height: auto; }
+    .image-dialog { position: relative; max-width: min(94vw, 1200px); max-height: 94dvh; padding: 0; border: 0; overflow: visible; background: transparent; }
+    .image-dialog::backdrop { background: rgba(20, 29, 25, .86); }
+    .image-dialog-image { display: block; max-width: 94vw; max-height: 90dvh; width: auto; height: auto; object-fit: contain; }
+    .image-dialog-close { position: absolute; z-index: 1; top: 10px; right: 10px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(41, 72, 61, .3); border-radius: 50%; background: var(--paper); color: var(--forest); font: 30px/1 var(--sans); cursor: pointer; }
 
     @media (max-width: 760px) {
       html { scroll-padding-top: 112px; }
@@ -256,7 +262,18 @@
       </div>
     </section>
   </main>
+  <dialog class="image-dialog" id="image-dialog" aria-label="图片查看">
+    <button class="image-dialog-close" id="image-dialog-close" type="button" aria-label="关闭图片">×</button>
+    <img class="image-dialog-image" id="image-dialog-image" alt="">
+  </dialog>
   <script>
+    const imageDialog = document.getElementById('image-dialog');
+    const enlargedImage = document.getElementById('image-dialog-image');
+    document.getElementById('image-dialog-close').addEventListener('click', () => imageDialog.close());
+    imageDialog.addEventListener('click', (event) => {
+      if (event.target === imageDialog) imageDialog.close();
+    });
+
     async function loadEntries(file, listId, emptyId) {
       try {
         const response = await fetch(file, { cache: 'no-store' });
@@ -296,7 +313,17 @@
               : '动态配图';
             image.loading = 'lazy';
             image.decoding = 'async';
-            article.append(image);
+            const imageButton = document.createElement('button');
+            imageButton.className = 'entry-image-trigger';
+            imageButton.type = 'button';
+            imageButton.setAttribute('aria-label', `放大查看：${image.alt}`);
+            imageButton.append(image);
+            imageButton.addEventListener('click', () => {
+              enlargedImage.src = image.currentSrc || image.src;
+              enlargedImage.alt = image.alt;
+              imageDialog.showModal();
+            });
+            article.append(imageButton);
           }
           list.append(article);
         }
