@@ -405,13 +405,18 @@
         }
       });
     }
-    enlargedImage.addEventListener('click', (event) => {
+    imageStage.addEventListener('click', (event) => {
       if (suppressImageClick) {
         suppressImageClick = false;
         event.preventDefault();
         return;
       }
-      imageDialog.close();
+      const imageRect = enlargedImage.getBoundingClientRect();
+      const clickedImage = event.target === enlargedImage || (
+        event.target === imageStage && event.clientX >= imageRect.left && event.clientX <= imageRect.right &&
+        event.clientY >= imageRect.top && event.clientY <= imageRect.bottom
+      );
+      if (clickedImage) imageDialog.close();
     });
     imageDialog.addEventListener('close', () => {
       setImageZoom(1);
