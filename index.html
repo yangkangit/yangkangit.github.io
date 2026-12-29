@@ -117,20 +117,18 @@
     .timeline time, .timeline .present { display: block; margin: 0 0 10px; color: var(--earth); font: 600 clamp(38px, 4vw, 54px)/1.25 var(--serif); }
     .timeline p { margin: 0; color: var(--forest); font: 500 clamp(23px, 2.5vw, 34px)/1.6 var(--serif); }
 
-    /* Rosebel：真实照片承担主视觉，文案保持在独立的纸面区域。 */
-    .rosebel { min-height: max(760px, 100svh); overflow: hidden; }
+    /* Rosebel：用真实照片组成轻量画廊，保留纸面留白。 */
+    .rosebel { min-height: 0; padding-bottom: clamp(72px, 10vh, 120px); }
     .rosebel-heading { position: relative; z-index: 1; padding-top: clamp(74px, 9vh, 112px); }
     .rosebel h2 { max-width: 1100px; font-size: clamp(58px, 7.2vw, 96px); }
     .title-rule { width: min(390px, 45%); height: 2px; margin-top: 24px; background: var(--forest); }
-    .rosebel-photo {
-      position: absolute;
-      right: 0; bottom: 0; left: 0;
-      width: 100%; height: 70%;
-      object-fit: cover;
-      object-position: center 62%;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 24%);
-    }
+    .rosebel-gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); width: min(1160px, calc(100% - 100px)); margin: clamp(38px, 6vh, 68px) auto 0; }
+    .rosebel-image-trigger { display: block; grid-column: span 4; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; padding: 0; border: 0; background: rgba(41, 72, 61, .08); cursor: zoom-in; }
+    .rosebel-image-trigger:nth-child(1), .rosebel-image-trigger:nth-child(4) { grid-column: span 7; aspect-ratio: 16 / 10; }
+    .rosebel-image-trigger:nth-child(2), .rosebel-image-trigger:nth-child(5) { grid-column: span 5; aspect-ratio: 16 / 10; }
+    .rosebel-image-trigger img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .rosebel-image-trigger:hover img { transform: scale(1.025); }
+    .rosebel-image-trigger:focus-visible { outline: 2px solid var(--earth); outline-offset: 4px; }
 
     /* 空状态保留确认过的留白与细线。 */
     .empty-section { display: flex; align-items: flex-start; }
@@ -168,7 +166,8 @@
       .navigation { width: 100%; height: 52px; justify-content: space-between; gap: 12px; overflow-x: auto; scrollbar-width: none; }
       .navigation::-webkit-scrollbar { display: none; }
       .navigation a { font-size: 14px; }
-      .section, .rosebel { min-height: max(680px, 100svh); scroll-margin-top: 112px; }
+      .section { min-height: max(680px, 100svh); scroll-margin-top: 112px; }
+      .rosebel { min-height: 0; padding-bottom: 76px; scroll-margin-top: 112px; }
       .section-inner { width: calc(100% - 40px); }
       .hero { padding: 36px 0 52px; align-items: flex-start; }
       .hero-inner { width: calc(100% - 40px); display: flex; flex-direction: column; align-items: stretch; gap: 34px; }
@@ -187,7 +186,9 @@
       .timeline p { font-size: clamp(21px, 5.8vw, 28px); }
       .rosebel-heading { padding-top: 86px; }
       .rosebel h2 { font-size: clamp(47px, 12vw, 72px); }
-      .rosebel-photo { height: 62%; object-position: 52% 58%; }
+      .rosebel-gallery { width: calc(100% - 40px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 34px; }
+      .rosebel-image-trigger, .rosebel-image-trigger:nth-child(n) { grid-column: span 1; aspect-ratio: 4 / 3; }
+      .rosebel-image-trigger:nth-child(1), .rosebel-image-trigger:nth-child(4) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
       .empty-inner, .diary-inner { width: calc(100% - 48px); padding-top: 140px; }
       .empty-title { font-size: clamp(68px, 18vw, 94px); }
       .empty-rule { margin: 24px 0 38px; }
@@ -247,7 +248,18 @@
         <h2 class="section-title" id="rosebel-title">我在 Rosebel 的时光</h2>
         <div class="title-rule" aria-hidden="true"></div>
       </div>
-      <img class="rosebel-photo" src="assets/images/rosebel-mine.jpg" alt="Rosebel 矿区矿土与蓝天" loading="lazy">
+      <div class="rosebel-gallery" aria-label="Rosebel 照片">
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看矿区露天采场与湖面"><img src="assets/images/rosebel/09-open-pit.jpg" alt="露天采场与湖面" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看飞机上俯瞰河流与云层"><img src="assets/images/rosebel/06-flight-view.jpg" alt="从飞机上俯瞰河流与云层" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看傍晚的道路"><img src="assets/images/rosebel/08-evening-road.jpg" alt="傍晚的道路与电线" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看矿区岩壁与天空"><img src="assets/images/rosebel/16-mine-rock.jpg" alt="矿区岩壁与蓝天" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看阳光下的草地"><img src="assets/images/rosebel/10-sunlit-grass.jpg" alt="阳光下的草地" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看桌上足球台"><img src="assets/images/rosebel/11-foosball.jpg" alt="室内的桌上足球台" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看暮色中的通讯塔"><img src="assets/images/rosebel/14-tower-at-dusk.jpg" alt="暮色云层与通讯塔" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看草地与阳光"><img src="assets/images/rosebel/15-grass-and-light.jpg" alt="草地上的阳光" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看蓝天下的通讯塔"><img src="assets/images/rosebel/19-tower-and-sky.jpg" alt="蓝天、云层与通讯塔" loading="lazy" decoding="async"></button>
+        <button class="rosebel-image-trigger" type="button" aria-label="放大查看窗外的绿意"><img src="assets/images/rosebel/01-window-view.jpg" alt="从室内望向窗外的绿意" loading="lazy" decoding="async"></button>
+      </div>
     </section>
 
     <section class="section empty-section" id="dynamics" aria-labelledby="dynamics-title">
@@ -299,6 +311,20 @@
     let movedImage = false;
     let suppressImageClick = false;
     const activePointers = new Map();
+    function openImageViewer(button, image) {
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      imageTriggerToRestore = button;
+      enlargedImage.src = image.currentSrc || image.src;
+      enlargedImage.alt = image.alt;
+      setImageZoom(1);
+      imageDialog.showModal();
+      imageDialog.focus({ preventScroll: true });
+      requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
+    }
+    document.querySelectorAll('.rosebel-image-trigger').forEach((button) => {
+      button.addEventListener('click', () => openImageViewer(button, button.querySelector('img')));
+    });
     function clampImagePan(x, y, zoom = imageZoom) {
       const stageRect = imageStage.getBoundingClientRect();
       const baseWidth = enlargedImage.offsetWidth;
@@ -472,17 +498,7 @@
             imageButton.type = 'button';
             imageButton.setAttribute('aria-label', `放大查看：${image.alt}`);
             imageButton.append(image);
-            imageButton.addEventListener('click', () => {
-              const scrollX = window.scrollX;
-              const scrollY = window.scrollY;
-              imageTriggerToRestore = imageButton;
-              enlargedImage.src = image.currentSrc || image.src;
-              enlargedImage.alt = image.alt;
-              setImageZoom(1);
-              imageDialog.showModal();
-              imageDialog.focus({ preventScroll: true });
-              requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
-            });
+            imageButton.addEventListener('click', () => openImageViewer(imageButton, image));
             article.append(imageButton);
           }
           list.append(article);
